@@ -63,7 +63,7 @@ export const Hero = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 1.05 }}
         >
-          A single partner for branding, creative production, digital marketing, media distribution, and AI-ready communications, helping your brand stand out in an increasingly connected world.
+          A single partner for intelligence, branding, creative production, digital marketing, media distribution, and AI-ready communications, helping your brand stand out in an increasingly connected world.
         </motion.p>
       </div>
 

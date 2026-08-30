@@ -56,7 +56,7 @@ export const About = () => {
           {/* Main Title - Massive & Animated */}
           <h3 className="mb-10 text-neutral-950 font-black tracking-tight leading-[1.08] uppercase flex flex-wrap">
             <ScrollRevealText 
-              text="ACEDIGITAL is a full-service creative, marketing, and communications agency that helps brands build meaningful identities, create compelling content, and amplify their presence across digital and global media channels."
+              text="ACEDIGITAL is a full-service intelligence, creative, marketing, and communications agency that helps brands build meaningful identities, create compelling content, and amplify their presence across digital and global media channels."
               className="w-full"
               style={{ fontSize: 'clamp(1.5rem, 2.8vw, 2.6rem)' }}
             />
