@@ -31,6 +31,9 @@ interface QuestionItem {
   q: string;
   tag: string;
   options: string[];
+  hasCustomInput?: boolean;
+  customOptionIndex?: number;
+  customInputPlaceholder?: string;
 }
 
 export const ContactForm = () => {
@@ -45,21 +48,12 @@ export const ContactForm = () => {
       ]
     },
     {
-      q: "Would you like to receive what your entire industry is talking about this week?",
+      q: "Would you like to receive what your entire industry/category is talking about this week?",
       tag: "Category / Industry Conversations",
       options: [
         "Yes, keep me ahead of the conversation",
         "I follow it manually already",
         "Not relevant to me"
-      ]
-    },
-    {
-      q: "Would you like to know what the market is really saying about you right now?",
-      tag: "Sentiment Analysis",
-      options: [
-        "Yes, I want the real sentiment",
-        "We rely on internal feedback only",
-        "Not a concern currently"
       ]
     },
     {
@@ -90,36 +84,30 @@ export const ContactForm = () => {
       ]
     },
     {
-      q: "Would you like to know if your next big move has already been adopted by someone else?",
-      tag: "Emerging Trends & Insights",
+      q: "Would you like us to prebake all your content AEO and GEO strategies so they show up on LLM’s like Chatgpt, Claude etc.?",
+      tag: "AEO & GEO Strategy",
       options: [
-        "Yes, before we commit budget to it",
-        "We haven't checked this before",
+        "Yes, I want these strategies",
+        "Our team's view is enough for now",
         "Not applicable"
       ]
     },
     {
-      q: "Would you like a real answer for “where do we really stand” — the next time your board asks?",
+      q: "What are the countries globally that you have business interest in or is India your target market only?",
       tag: "Brand Health",
       options: [
-        "Yes, I want data, not guesses",
-        "We currently answer with gut feel",
-        "We already have this covered"
-      ]
-    },
-    {
-      q: "Would you like to know what the market actually thinks of you, beyond your own team?",
-      tag: "Brand Health",
-      options: [
-        "Yes, the unfiltered view",
-        "Our team's view is enough for now",
-        "Not a priority"
-      ]
+        "India Only",
+        "Other Global Markets (Specify countries / continents)"
+      ],
+      hasCustomInput: true,
+      customOptionIndex: 1,
+      customInputPlaceholder: "Mention countries / continents (e.g. US, UK, Middle East, Europe...)"
     }
   ];
 
   const [answers, setAnswers] = useState<{ [key: number]: string }>({});
-  const [painPoint, setPainPoint] = useState('');
+  const [customMarketText, setCustomMarketText] = useState('');
+  const [demoQueries, setDemoQueries] = useState('');
   const [fullName, setFullName] = useState('');
   const [designation, setDesignation] = useState('');
   const [company, setCompany] = useState('');
@@ -131,11 +119,21 @@ export const ContactForm = () => {
   const answeredCount = Object.keys(answers).length;
   const progressPct = Math.round((answeredCount / questions.length) * 100);
 
-  const handleSelectOption = (qIdx: number, option: string) => {
+  const handleSelectOption = (qIdx: number, option: string, isCustom = false) => {
+    let finalAnswer = option;
+    if (isCustom && customMarketText.trim()) {
+      finalAnswer = `Other Markets: ${customMarketText.trim()}`;
+    }
     setAnswers(prev => ({
       ...prev,
-      [qIdx]: option
+      [qIdx]: finalAnswer
     }));
+  };
+
+  const encodeFormData = (data: Record<string, string>) => {
+    return Object.keys(data)
+      .map(key => encodeURIComponent(key) + "=" + encodeURIComponent(data[key]))
+      .join("&");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -149,36 +147,40 @@ export const ContactForm = () => {
       return `${idx + 1}. [${item.tag}] ${item.q}\n   Answer: ${response}`;
     }).join("\n\n");
 
-    const payload = {
-      access_key: "9b71b962-4b90-497d-aff0-b2e87efcea38",
-      name: fullName,
-      designation: designation,
-      company: company,
-      email: email,
-      phone: phone,
-      subject: `New Market Intelligence Briefing Request from ${fullName} (${company})`,
-      message: `MARKET INTELLIGENCE ASSESSMENT RESPONSES:\n\n${formattedQuestions}\n\nADDITIONAL PAIN POINTS:\n${painPoint || "None provided"}\n\nCONTACT DETAILS:\nName: ${fullName}\nDesignation: ${designation}\nCompany: ${company}\nEmail: ${email}\nPhone: ${phone}`
+    const submissionData: Record<string, string> = {
+      "form-name": "market-assessment",
+      "name": fullName,
+      "designation": designation,
+      "company": company,
+      "email": email,
+      "phone": phone,
+      "brand_share_of_voice": answers[0] || "Not answered",
+      "category_conversations": answers[1] || "Not answered",
+      "competitive_intel_top5": answers[2] || "Not answered",
+      "competitive_intel_2yr_history": answers[3] || "Not answered",
+      "emerging_trends": answers[4] || "Not answered",
+      "aeo_geo_strategy": answers[5] || "Not answered",
+      "target_market_countries": answers[6] || "Not answered",
+      "demo_queries": demoQueries || "None provided",
+      "assessment_summary": `MARKET INTELLIGENCE ASSESSMENT RESPONSES:\n\n${formattedQuestions}\n\n8. QUERIES BEFORE DEMO:\n${demoQueries || "None provided"}\n\nCONTACT DETAILS:\nName: ${fullName}\nDesignation: ${designation}\nCompany: ${company}\nEmail: ${email}\nPhone: ${phone}`
     };
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify(payload)
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encodeFormData(submissionData)
       });
 
-      const data = await response.json();
-      if (data.success) {
+      if (response.ok) {
         setSubmitResult({
           success: true,
           message: "Thank you! Your personalized briefing request has been received. Our analysts will prepare your preview tailored to your answers."
         });
         // Reset
         setAnswers({});
-        setPainPoint('');
+        setCustomMarketText('');
+        setDemoQueries('');
         setFullName('');
         setDesignation('');
         setCompany('');
@@ -187,7 +189,7 @@ export const ContactForm = () => {
       } else {
         setSubmitResult({
           success: false,
-          message: data.message || "Something went wrong. Please try again."
+          message: "Something went wrong submitting your briefing request. Please try again."
         });
       }
     } catch (error) {
@@ -268,7 +270,21 @@ export const ContactForm = () => {
         </motion.div>
 
         {/* Form Container */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form 
+          name="market-assessment" 
+          method="POST" 
+          data-netlify="true" 
+          data-netlify-honeypot="bot-field"
+          onSubmit={handleSubmit} 
+          className="flex flex-col gap-6"
+        >
+          {/* Netlify Hidden Form-Name & Honeypot */}
+          <input type="hidden" name="form-name" value="market-assessment" />
+          <p className="hidden">
+            <label>
+              Don’t fill this out if you're human: <input name="bot-field" />
+            </label>
+          </p>
           {/* Question Cards List */}
           <div className="flex flex-col gap-5">
             {questions.map((item, qIdx) => {
@@ -312,37 +328,68 @@ export const ContactForm = () => {
                   {/* Options List */}
                   <div className="flex flex-col gap-2.5 sm:pl-12">
                     {item.options.map((opt, optIdx) => {
-                      const isSelected = answers[qIdx] === opt;
+                      const isCustomOption = item.hasCustomInput && optIdx === item.customOptionIndex;
+                      const isSelected = isCustomOption
+                        ? answers[qIdx]?.startsWith("Other Markets:") || answers[qIdx] === opt
+                        : answers[qIdx] === opt;
                       
                       return (
                         <div
                           key={optIdx}
                           role="button"
-                          onClick={() => handleSelectOption(qIdx, opt)}
-                          className={`flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border transition-all cursor-none select-none ${
+                          onClick={() => handleSelectOption(qIdx, opt, isCustomOption)}
+                          className={`flex flex-col gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all select-none ${
                             isSelected
                               ? 'bg-black text-white border-black shadow-md'
                               : 'bg-white hover:bg-neutral-50/80 border-neutral-200/90 text-neutral-800 hover:border-neutral-300'
                           }`}
                         >
-                          {/* Radio Indicator */}
-                          <div className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
-                            isSelected 
-                              ? 'border-white bg-black' 
-                              : 'border-neutral-300 bg-transparent'
-                          }`}>
-                            {isSelected && (
-                              <motion.div 
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                className="w-2 h-2 rounded-full bg-white" 
-                              />
-                            )}
+                          <div className="flex items-center gap-3.5">
+                            {/* Radio Indicator */}
+                            <div className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+                              isSelected 
+                                ? 'border-white bg-black' 
+                                : 'border-neutral-300 bg-transparent'
+                            }`}>
+                              {isSelected && (
+                                <motion.div 
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  className="w-2 h-2 rounded-full bg-white" 
+                                />
+                              )}
+                            </div>
+
+                            <span className={`text-[14px] sm:text-[15px] leading-snug ${isSelected ? 'font-semibold text-white' : 'font-medium'}`}>
+                              {opt}
+                            </span>
                           </div>
 
-                          <span className={`text-[14px] sm:text-[15px] leading-snug ${isSelected ? 'font-semibold text-white' : 'font-medium'}`}>
-                            {opt}
-                          </span>
+                          {/* Custom Input Field for Option with Textbox (Question 7) */}
+                          {isCustomOption && isSelected && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              className="pt-1 pl-8 sm:pl-8.5 pr-2"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <input
+                                type="text"
+                                value={customMarketText}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setCustomMarketText(val);
+                                  setAnswers(prev => ({
+                                    ...prev,
+                                    [qIdx]: val.trim() ? `Other Markets: ${val.trim()}` : opt
+                                  }));
+                                }}
+                                placeholder={item.customInputPlaceholder || "Mention countries / continents..."}
+                                className="w-full py-2.5 px-4 rounded-xl border border-neutral-700 bg-neutral-900 text-white placeholder:text-neutral-400 text-sm focus:border-white focus:outline-none transition-all cursor-text font-medium"
+                                autoFocus
+                              />
+                            </motion.div>
+                          )}
                         </div>
                       );
                     })}
@@ -352,11 +399,11 @@ export const ContactForm = () => {
             })}
           </div>
 
-          {/* Section: One More Thing (Pain Points) */}
+          {/* Section 8: Any more queries before demo */}
           <div className="mt-8">
             <div className="flex items-center gap-3 mb-4">
               <span className="text-xs font-bold tracking-[0.2em] text-neutral-400 uppercase">
-                One more thing
+                Step 2 &bull; Additional Notes
               </span>
               <div className="flex-1 h-px bg-gradient-to-r from-neutral-200 to-transparent" />
             </div>
@@ -369,18 +416,18 @@ export const ContactForm = () => {
               transition={{ duration: 0.5 }}
             >
               <label 
-                htmlFor="painPoint"
+                htmlFor="demoQueries"
                 className="block text-base font-bold text-neutral-900 mb-3"
               >
-                Any other pain points you'd like us to know about?
+                8. Any more queries before we can setup a demo?
               </label>
               <textarea
-                id="painPoint"
-                value={painPoint}
-                onChange={(e) => setPainPoint(e.target.value)}
-                placeholder="Tell us what keeps you up at night about your brand's position in the market..."
+                id="demoQueries"
+                value={demoQueries}
+                onChange={(e) => setDemoQueries(e.target.value)}
+                placeholder="Ask any questions about the demo, methodology, specific deliverables, or timelines..."
                 rows={4}
-                className="w-full p-4 rounded-2xl border border-neutral-200 bg-neutral-50/40 hover:bg-neutral-50/70 focus:bg-white focus:border-black text-[14px] sm:text-[15px] text-neutral-900 outline-none transition-all placeholder:text-neutral-400 font-medium resize-none cursor-none"
+                className="w-full p-4 rounded-2xl border border-neutral-200 bg-neutral-50/40 hover:bg-neutral-50/70 focus:bg-white focus:border-black text-[14px] sm:text-[15px] text-neutral-900 outline-none transition-all placeholder:text-neutral-400 font-medium resize-none cursor-text"
               />
             </motion.div>
           </div>

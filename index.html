@@ -12,6 +12,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
   </head>
   <body class="bg-white text-black cursor-none select-none overflow-x-hidden">
+    <!-- Netlify form detection placeholder for SPA -->
+    <form name="market-assessment" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="market-assessment" />
+      <input type="text" name="bot-field" />
+      <input type="text" name="name" />
+      <input type="text" name="designation" />
+      <input type="text" name="company" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <input type="text" name="brand_share_of_voice" />
+      <input type="text" name="category_conversations" />
+      <input type="text" name="competitive_intel_top5" />
+      <input type="text" name="competitive_intel_2yr_history" />
+      <input type="text" name="emerging_trends" />
+      <input type="text" name="aeo_geo_strategy" />
+      <input type="text" name="target_market_countries" />
+      <textarea name="demo_queries"></textarea>
+      <textarea name="assessment_summary"></textarea>
+    </form>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
