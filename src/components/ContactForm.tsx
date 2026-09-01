@@ -131,9 +131,7 @@ export const ContactForm = () => {
   };
 
   const encodeFormData = (data: Record<string, string>) => {
-    return Object.keys(data)
-      .map(key => encodeURIComponent(key) + "=" + encodeURIComponent(data[key]))
-      .join("&");
+    return new URLSearchParams(data).toString();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
