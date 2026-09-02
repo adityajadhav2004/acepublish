@@ -39,35 +39,33 @@ interface QuestionItem {
 export const ContactForm = () => {
   const questions: QuestionItem[] = [
     {
-      q: "Would you like to know who's actually winning the conversation right now?",
+      q: "Would you like to know who’s actually winning the conversation right now?",
       tag: "Brand Share of Voice",
       options: [
-        "Yes, show me my brand vs. competitors",
-        "I already track this internally",
-        "Not a priority right now"
+        "Yes, make sense of all the noise across traditional media and social media for me",
+        "I already track this internally"
       ]
     },
     {
       q: "Would you like to receive what your entire industry/category is talking about this week?",
-      tag: "Category / Industry Conversations",
+      tag: "Category and Industry",
       options: [
-        "Yes, keep me ahead of the conversation",
-        "I follow it manually already",
-        "Not relevant to me"
+        "Yes, keep me ahead of the curve",
+        "I follow it manually already"
       ]
     },
     {
       q: "Would you like intelligence across your top 5 competitors?",
       tag: "Competitive Intelligence",
       options: [
-        "Yes, all 5 — not just 1 or 2",
-        "We only track one main rival",
+        "Yes, all 5 round the clock daily insights",
+        "We do this via Google, ChatGPT and Ai",
         "Not needed at this time"
       ]
     },
     {
-      q: "Would you like to see what your competitors have been doing for the last 2 years?",
-      tag: "Competitive Intelligence",
+      q: "Would you like to see what your competitors have been doing for the last 1 year on their social handles?",
+      tag: "Competitive History",
       options: [
         "Yes, show me the full history",
         "Last quarter is enough for us",
@@ -76,27 +74,25 @@ export const ContactForm = () => {
     },
     {
       q: "Would you like to know the next shift in your category before it happens?",
-      tag: "Emerging Trends & Insights",
+      tag: "Emerging Trends",
       options: [
-        "Yes, I want to be ahead of it",
-        "We usually react once it's visible",
-        "Not a focus area"
+        "Yes, I want to be ahead of it always",
+        "We usually react once it’s visible"
       ]
     },
     {
-      q: "Would you like us to prebake all your content AEO and GEO strategies so they show up on LLM’s like Chatgpt, Claude etc.?",
+      q: "Would you like us to prebake all your content AEO and GEO strategies so they show up on LLMs like ChatGPT, Claude etc.?",
       tag: "AEO & GEO Strategy",
       options: [
-        "Yes, I want these strategies",
-        "Our team's view is enough for now",
-        "Not applicable"
+        "Yes, I want this",
+        "Our team has this covered"
       ]
     },
     {
-      q: "What are the countries globally that you have business interest in or is India your target market only?",
-      tag: "Brand Health",
+      q: "What are the countries globally you have business interest in?",
+      tag: "Business Markets",
       options: [
-        "India Only",
+        "India is my only target region",
         "Other Global Markets (Specify countries / continents)"
       ],
       hasCustomInput: true,
@@ -155,12 +151,13 @@ export const ContactForm = () => {
       "brand_share_of_voice": answers[0] || "Not answered",
       "category_conversations": answers[1] || "Not answered",
       "competitive_intel_top5": answers[2] || "Not answered",
-      "competitive_intel_2yr_history": answers[3] || "Not answered",
+      "competitive_intel_1yr_history": answers[3] || "Not answered",
       "emerging_trends": answers[4] || "Not answered",
       "aeo_geo_strategy": answers[5] || "Not answered",
+      "business_markets": answers[6] || "Not answered",
       "target_market_countries": answers[6] || "Not answered",
       "demo_queries": demoQueries || "None provided",
-      "assessment_summary": `MARKET INTELLIGENCE ASSESSMENT RESPONSES:\n\n${formattedQuestions}\n\n8. QUERIES BEFORE DEMO:\n${demoQueries || "None provided"}\n\nCONTACT DETAILS:\nName: ${fullName}\nDesignation: ${designation}\nCompany: ${company}\nEmail: ${email}\nPhone: ${phone}`
+      "assessment_summary": `MARKET INTELLIGENCE ASSESSMENT RESPONSES:\n\n${formattedQuestions}\n\n8. [Additional Pain Points] Any more queries before we can setup a demo?:\n${demoQueries || "None provided"}\n\nCONTACT DETAILS:\nName: ${fullName}\nDesignation: ${designation}\nCompany: ${company}\nEmail: ${email}\nPhone: ${phone}`
     };
 
     try {
@@ -401,7 +398,7 @@ export const ContactForm = () => {
           <div className="mt-8">
             <div className="flex items-center gap-3 mb-4">
               <span className="text-xs font-bold tracking-[0.2em] text-neutral-400 uppercase">
-                Step 2 &bull; Additional Notes
+                Additional Pain Points
               </span>
               <div className="flex-1 h-px bg-gradient-to-r from-neutral-200 to-transparent" />
             </div>
@@ -423,7 +420,7 @@ export const ContactForm = () => {
                 id="demoQueries"
                 value={demoQueries}
                 onChange={(e) => setDemoQueries(e.target.value)}
-                placeholder="Ask any questions about the demo, methodology, specific deliverables, or timelines..."
+                placeholder="Ask any questions or topics you want to stay ahead of"
                 rows={4}
                 className="w-full p-4 rounded-2xl border border-neutral-200 bg-neutral-50/40 hover:bg-neutral-50/70 focus:bg-white focus:border-black text-[14px] sm:text-[15px] text-neutral-900 outline-none transition-all placeholder:text-neutral-400 font-medium resize-none cursor-text"
               />
