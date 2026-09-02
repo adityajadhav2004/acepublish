@@ -18,6 +18,7 @@ export const Hero = () => {
         className="font-black leading-[1.05] tracking-tight text-black uppercase mb-8 flex flex-col items-center gap-1 select-none"
         style={{ fontSize: 'clamp(3rem, 7vw, 6rem)' }}
       >
+        intelligence 
         <motion.span
           initial={{ opacity: 0, filter: "blur(10px)", y: 15 }}
           animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Sparkles, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight } from 'lucide-react';
 
 const ScrollRevealText = ({ text, className, style, delayOffset = 0 }: { text: string; className: string; style?: React.CSSProperties; delayOffset?: number }) => {
   const words = text.split(" ");
@@ -205,20 +205,6 @@ export const ContactForm = () => {
       </div>
 
       <div className="max-w-3xl w-full px-6 mx-auto relative">
-        {/* Top Eyebrow Badge */}
-        <motion.div 
-          className="text-center mb-6"
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-neutral-100/80 border border-neutral-200/90 text-neutral-700 text-xs font-bold tracking-[0.2em] uppercase select-none shadow-sm backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-neutral-900" />
-            2 Years of Market Intelligence, On Demand
-          </span>
-        </motion.div>
-
         {/* Main Section Header */}
         <div className="text-center mb-12">
           <h2 className="text-[2.25rem] sm:text-[3.25rem] font-black leading-[1.15] text-neutral-950 uppercase tracking-tight mb-4">
