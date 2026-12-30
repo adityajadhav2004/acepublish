@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { SlideShow } from './SlideShow';
 
 const ScrollRevealText = ({ text, className, style, delayOffset = 0 }: { text: string; className: string; style?: React.CSSProperties; delayOffset?: number }) => {
   const words = text.split(" ");
@@ -191,6 +192,8 @@ export const Services = () => {
             />
           </p>
         </div>
+
+        <SlideShow />
 
         {/* --- BENTO GRID WITH 01 FEATURED FULL-WIDTH --- */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">

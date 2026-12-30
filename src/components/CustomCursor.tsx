@@ -39,6 +39,15 @@ export const CustomCursor = () => {
       const target = e.target as HTMLElement;
       if (!target) return;
 
+      // Mouse events stop inside an iframe, so park the dot off-screen
+      if (target.tagName === 'IFRAME') {
+        mouseX.jump(-100);
+        mouseY.jump(-100);
+        cursorX.jump(-100);
+        cursorY.jump(-100);
+        return;
+      }
+
       const checkClickable = (el: HTMLElement | null): boolean => {
         if (!el) return false;
         const tag = el.tagName.toLowerCase();
@@ -85,7 +94,7 @@ export const CustomCursor = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseover', handleMouseOver);
     };
-  }, [mouseX, mouseY, isMobile]);
+  }, [mouseX, mouseY, cursorX, cursorY, isMobile]);
 
   if (isMobile) return null;
 
